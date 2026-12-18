@@ -1,0 +1,82 @@
+import { useState } from "react";
+
+export default function App() {
+  const [itens, setItens] = useState([]);
+  const [texto, setTexto] = useState("");
+  const [editandoId, setEditandoId] = useState(null);
+
+  // Create e Update
+  function salvarItem(e) {
+    e.preventDefault();
+    const valor = texto.trim();
+    if (!valor) return;
+
+    if (editandoId !== null) {
+      setItens((prev) =>
+        prev.map((item) =>
+          item.id === editandoId ? { ...item, texto: valor } : item
+        )
+      );
+      setEditandoId(null);
+    } else {
+      setItens((prev) => [...prev, { id: Date.now(), texto: valor }]);
+    }
+
+    setTexto("");
+  }
+
+  // Prepara edição
+  function editarItem(item) {
+    setEditandoId(item.id);
+    setTexto(item.texto);
+  }
+
+  // Delete
+  function excluirItem(id) {
+    setItens((prev) => prev.filter((item) => item.id !== id));
+    if (editandoId === id) {
+      setEditandoId(null);
+      setTexto("");
+    }
+  }
+
+  return (
+    <div>
+      <h2>Meus Itens</h2>
+
+      <form onSubmit={salvarItem}>
+        <input
+          type="text"
+          placeholder="Digite qualquer coisa..."
+          value={texto}
+          onChange={(e) => setTexto(e.target.value)}
+        />
+        <button type="submit">
+          {editandoId !== null ? "Atualizar" : "Adicionar"}
+        </button>
+        {editandoId !== null && (
+          <button
+            type="button"
+            onClick={() => {
+              setEditandoId(null);
+              setTexto("");
+            }}
+          >
+            Cancelar
+          </button>
+        )}
+      </form>
+
+      {/* Read */}
+      <ul>
+        {itens.map((item) => (
+          <li key={item.id}>
+            {item.texto}{" "}
+            <button onClick={() => editarItem(item)}>Editar</button>
+            <button onClick={() => excluirItem(item.id)}>Excluir</button>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
